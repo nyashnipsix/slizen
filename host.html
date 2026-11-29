@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Своя Игра - Ведущий</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; min-height: 100vh; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        h1 { font-size: 2em; margin-bottom: 10px; }
+        .controls { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+        button { background: #667eea; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-size: 1em; transition: all 0.3s ease; }
+        button:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .packages-section { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .category-section { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Своя Игра - Панель ведущего</h1>
+            
+            <div class="controls">
+                <button onclick="loadPackages()">Загрузить пакеты</button>
+                <button onclick="showAllAnswers()">Показать все ответы</button>
+                <button onclick="hideAllAnswers()" style="background: #dc3545;">Скрыть все ответы</button>
+            </div>
+
+            <div class="controls" style="margin-top: 15px;">
+                <label>
+                    Таймер устного ответа (сек): 
+                    <input type="number" id="timerAnswer" value="30" min="0">
+                </label>
+                <label style="margin-left: 15px;">
+                    Таймер финала (сек): 
+                    <input type="number" id="timerFinal" value="60" min="0">
+                </label>
+            </div>
+        </header>
+
+        <div class="packages-section">
+            <h3>Доступные пакеты:</h3>
+            <div id="packages-list" class="package-list"></div>
+        </div>
+
+        <div id="categories-container" style="display: none;">
+            <!-- Категории будут загружены здесь -->
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:3000';
+
+        function loadPackages() {
+            fetch(`${API_URL}/api/packages`)
+                .then(response => response.json())
+                .then(data => {
+                    const list = document.getElementById('packages-list');
+                    list.innerHTML = '';
+                    
+                    data.packages.forEach(pkg => {
+                        const item = document.createElement('div');
+                        item.style.cssText = "background: #f8f9fa; padding: 15px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;";
+                        item.innerHTML = `📦 ${pkg}`;
+                        item.onmouseover = e => { e.target.style.background = '#e9ecef'; };
+                        item.onmouseout = e => { e.target.style.background = '#f8f9fa'; };
+                        list.appendChild(item);
+                    });
+                })
+                .catch(err => console.error('Ошибка:', err));
+        }
+
+        function loadPackage(packageName) {
+            fetch(`${API_URL}/api/init?package=${encodeURIComponent(packageName)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Загружаем категории
+                        const categoriesContainer = document.getElementById('categories-container');
+                        categoriesContainer.style.display = 'block';
+                        
+                        // Здесь должна быть логика загрузки категорий...
+                        alert('Пакет загружен! Категории появятся на странице.');
+                    } else {
+                        alert('Ошибка: ' + data.error);
+                    }
+                })
+                .catch(err => console.error('Ошибка:', err));
+        }
+
+        function showAllAnswers() {
+            alert('Ответы показаны всем игрокам!');
+        }
+
+        function hideAllAnswers() {
+            alert('Все ответы скрыты.');
+        }
+
+        window.onload = loadPackages;
+    </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Своя Игра - Игрок</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { text-align: center; color: white; margin-bottom: 30px; }
+        h1 { font-size: 2.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .score-board { background: rgba(255,255,255,0.9); border-radius: 10px; padding: 15px; margin-top: 20px; display: inline-block; min-width: 300px; }
+        .score-value { font-size: 2em; color: #667eea; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 Своя Игра</h1>
+            <div class="score-board">
+                <h3>Ваш счёт:</h3>
+                <div class="score-value" id="score">0</div>
+            </div>
+        </header>
+
+        <div id="questions-container"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:3000';
+        
+        // Получаем имя игрока из URL или используем дефолтное значение
+        let playerName = new URLSearchParams(window.location.search).get('name') || 'Игрок';
+
+        async function loadQuestions() {
+            try {
+                const response = await fetch(`${API_URL}/api/questions`);
+                
+                if (!response.ok) throw new Error('Ошибка загрузки');
+
+                const data = await response.json();
+                
+                document.getElementById('questions-container').style.display = 'block';
+                
+                data.questions.forEach((question, index) => {
+                    const card = document.createElement('div');
+                    card.style.cssText = "background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 15px;";
+                    
+                    let mediaHtml = '';
+                    if (question.media) {
+                        mediaHtml = `<div class="media-container" style="margin-top: 10px; border-radius: 8px; overflow: hidden;"><img src="${question.media.url}" alt="Медиа" style="max-width: 100%; max-height: 300px;"></div>`;
+                    }
+
+                    card.innerHTML = `
+                        <div class="question-number" style="background: #667eea; color: white; padding: 5px 15px; border-radius: 20px; display: inline-block; margin-bottom: 10px; font-weight: bold;">Вопрос ${index + 1}</div>
+                        <div class="question-text" style="font-size: 1.3em; color: #333; line-height: 1.6;">${question.text}</div>
+                        ${mediaHtml}
+                    `;
+
+                    document.getElementById('questions-container').appendChild(card);
+                });
+            } catch (error) {
+                console.error('Ошибка:', error);
+                document.querySelector('header h1')?.innerHTML = '❌ Ошибка загрузки вопросов';
+            }
+        }
+
+        window.onload = loadQuestions;
+    </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "sigame-local",
+  "version": "1.0.0",
+  "description": "Локальная версия игры «Своя игра» (SIGame) на Electron + Node.js",
+  "main": "src/server/index.js",
+  "scripts": {
+    "start": "node src/server/index.js",
+    "dist": "electron-builder --win --x64 --publish never",
+    "postpack": "npm run dist"
+  },
+  "build": {
+    "appId": "com.sigame.local",
+    "productName": "SIGame Local",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": ["portable"],
+      "icon": "assets/icon.ico"
+    },
+    "extraResources": [
+      "save/*"
+    ]
+  },
+  "dependencies": {
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  }
+}
