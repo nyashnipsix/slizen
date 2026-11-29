@@ -1,27 +1,24 @@
 name: Build SIGame Local
 
-on: [push, workflow_dispatch]
+on: [workflow_dispatch, push]
 
 jobs:
   build:
     runs-on: windows-latest
     
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Setup Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '20'
-    
-    - name: Install dependencies
-      run: npm install
-    
-    - name: Build portable executable
-      run: npm run dist
-    
-    - name: Upload artifact
-      uses: actions/upload-artifact@v3
-      with:
-        name: sigame-local
-        path: dist/SIGameLocal.exe
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - run: npm install
+      
+      - run: npm run dist
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sigame-local
+          path: dist/SIGameLocal.exe
